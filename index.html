@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Perspectives</title>
+
+    <style>
+        @font-face {
+            font-family: "Zalando Sans Expanded";
+            src: url("./fonts/ZalandoSansExpanded-Bold.ttf") format("truetype");
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: "Zalando Sans Expanded Medium";
+            src: url("./fonts/ZalandoSansExpanded-Medium.ttf") format("truetype");
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* ---------- Base ---------- */
+        :root {
+            --bg: #0a0a0a;
+            --text: #fff;
+        }
+
+        html,
+        body {
+            margin: 0;
+            height: 1500vh;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        .topNav {
+            position: fixed;
+            top: 60px;
+            z-index: 10;
+            display: flex;
+            gap: 18px;
+            width: 100%;
+            opacity: 0;
+            font-family: "Zalando Sans Expanded Medium", Arial, sans-serif;
+            color: rgb(183, 183, 183);
+        }
+
+        .topNav.is-visible {
+            opacity: 1;
+        }
+
+        .topNavLinkLeft {
+            width: 50%;
+            padding-left: 10%;
+            text-align: left;
+        }
+
+        .topNavLinkRight {
+            width: 50%;
+            padding-right: 10%;
+            text-align: right;
+        }
+
+        /* ---------- Title ---------- */
+        .title {
+            position: fixed;
+            top: 32px;
+            width: 100%;
+            text-align: center;
+            color: var(--text);
+            z-index: 10;
+            font-family: "Zalando Sans Expanded", Arial, sans-serif;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .title.is-visible {
+            opacity: 1;
+        }
+
+        .title h2 {
+            margin: 0;
+            margin-top: 0;
+            margin-bottom: 0;
+            padding-bottom: 0;
+            /* font-size: 3rem; */
+            /* letter-spacing: 3px; */
+        }
+
+        .title p {
+            margin-top: 8px;
+            opacity: 0.6;
+        }
+
+        /* ---------- Scene / Globe ---------- */
+        .scene {
+            position: fixed;
+            inset: 0;
+            perspective: 1400px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .scene.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .scene::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at center, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.6) 100%);
+            z-index: 2;
+        }
+
+        .camera {
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        .globe {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-style: preserve-3d;
+        }
+
+        /* ---------- Cards ---------- */
+        .card {
+            position: absolute;
+            width: 160px;
+            height: 240px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #111;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            transition: transform 0.4s ease, box-shadow 0.4s ease, filter 0.4s ease;
+        }
+
+        .card:hover {
+            filter: brightness(1.15);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(1.15);
+            transition: filter 0.4s ease;
+        }
+
+        .card:hover img {
+            filter: grayscale(0%) contrast(1.15);
+        }
+
+        .label {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+            color: var(--text);
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            font-family: "Zalaando Sans Expanded Medium", Arial, sans-serif;
+        }
+
+        .card:hover .label {
+            opacity: 1;
+        }
+
+        /* ---------- Intro overlay ---------- */
+        .intro {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            pointer-events: none;
+            display: grid;
+            place-items: center;
+            perspective: 1200px;
+            transform-style: preserve-3d;
+        }
+
+        .introIcon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 56px;
+            color: rgba(255, 255, 255, 0.9);
+            letter-spacing: 2px;
+            filter: drop-shadow(0 18px 35px rgba(0, 0, 0, 0.7));
+        }
+
+        .introText {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: min(1200px, 92vw);
+            opacity: 0;
+            transform-style: preserve-3d;
+            will-change: transform, opacity;
+            font-family: "Zalando Sans Expanded", Arial, sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .introText h2 {
+            margin: 0;
+            font-size: clamp(56px, 9vw, 150px);
+            line-height: 0.9;
+        }
+
+        .introText p {
+            margin: 14px 0 0;
+            font-size: clamp(14px, 2vw, 20px);
+            opacity: 0.7;
+        }
+
+        .introText--one {
+            transform-origin: left center;
+        }
+
+        .introText--two {
+            transform-origin: right center;
+        }
+
+        /* ---------- Center SVG ---------- */
+        .globeCenter {
+            position: absolute;
+            left: 0;
+            top: 0;
+            transform-style: preserve-3d;
+
+            /* center of globe coordinate space */
+            transform: translate3d(0px, 0px, 0px);
+
+            /* sit above cards visually */
+            z-index: 5;
+
+            /* keep it from blocking card clicks */
+            pointer-events: none;
+
+            /* slight depth glow / readability */
+            filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.75));
+        }
+
+        .globeCenter svg,
+        .globeCenterImg {
+            display: block;
+            width: 140px;
+            height: 140px;
+            opacity: 0.9;
+        }
+
+        /* Info Panel */
+        .info-panel {
+            position: fixed;
+            right: 48px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 280px;
+            color: white;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            z-index: 20;
+            font-family: "Zalando Sans Expanded Medium", Arial, sans-serif;
+        }
+
+        .info-panel.active {
+            opacity: 1;
+        }
+
+        .info-panel h2 {
+            margin: 0 0 8px;
+            font-size: 1.4rem;
+        }
+
+        #infoName {
+            font-weight: bold;
+            margin-bottom: 12px;
+            opacity: 0.9;
+            color: #cced40;
+        }
+
+        .info-panel p {
+            margin: 0;
+            font-size: 0.95rem;
+            opacity: 0.7;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="intro" id="intro">
+          <div class="introIcon" id="introIcon">◎</div>
+          <div class="introText introText--one" id="t1">
+                <h2>Take a peek into our world </h2>
+              </div>
+          <div class="introText introText--two" id="t2">
+                <h2>Senior Showcase DAAPWorks 2026</h2>
+              </div>
+    </div>
+
+    <div class="topNav">
+        <a class="topNavLinkLeft">View All Projects</a>
+        <a class="topNavLinkRight">DAAPWorks Event Information</a>
+    </div>
+
+    <div class="title">
+          <h2>NEW PERSPECTIVES</h2>
+          <p>Scroll to explore</p>
+    </div>
+
+    <div class="info-panel" id="infoPanel">
+        <h2 id="infoTitle"></h2>
+        <p id="infoName"></p>
+        <p id="infoBlurb"></p>
+    </div>
+
+    <div class="scene">
+          <div class="camera" id="camera">
+                <div class="globe" id="globe">
+                <div class="globeCenter" aria-hidden="true">
+                    <img class="globeCenterImg" src="POV-website.svg" alt="" />
+                </div>
+
+                      <!-- CARD TEMPLATE -->
+                      <div class="card">
+                            <img src="https://www.alreporter.com/wp-content/uploads/2024/11/AdobeStock_513675449-scaled-e1732711866605.webp">
+                            <div class="label">CJ James</div>
+                          </div>
+
+                      <div class="card">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS4biMktzhq3Cq-vbEKzVPJ3YcTYR36oQS8eA&s">
+                            <div class="label">Megan Giese</div>
+                          </div>
+
+                      <div class="card">
+                            <img src="https://i0.wp.com/scoutlife.org/wp-content/uploads/2017/03/chess-1.jpg?fit=650%2C488&ssl=1">
+                            <div class="label">Eli Shust</div>
+                          </div>
+
+                      <div class="card">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-ylaaSdniMPHmgkISHQdyj8dPKBs2v_PpaA&s">
+                            <div class="label">Jack Gilley</div>
+                          </div>
+
+                      <div class="card">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqyt0AVrvBuaV0zT_VegxOpxosV_g5LlGn-g&s">
+                            <div class="label">Danny Smoroske</div>
+                          </div>
+
+                      <div class="card">
+                            <img src="https://www.againfaster.com/cdn/shop/articles/Blog-Article-Boost-Community-Open.jpg?v=1675881449">
+                            <div class="label">Aidan Wallace</div>
+                          </div>
+
+                      <div class="card">
+                            <img
+                        src="https://cdn.provincetownindependent.org/2024/03/ChoateOldham-Pool-roundup-Photo-1-Guv-Bradford.jpg">
+                            <div class="label">Tess Polo</div>
+                          </div>
+
+                      <div class="card">
+                            <img src="https://www.chinalocaltours.com/wp-content/uploads/65e844d24fa57cdef35b95c8_Lineup-1024x683.jpg">
+                            <div class="label">Rachel Cai</div>
+                          </div>
+
+                      <div class="card">
+                            <img src="https://picsum.photos/300/400?4">
+                            <div class="label">Cain Tillar</div>
+                          </div>
+
+                      <div class="card">
+                            <img src="https://hips.hearstapps.com/hmg-prod/images/gettyimages-649768690-1555623400.jpg?crop=0.669xw:1.00xh;0.173xw,0">
+                            <div class="label">Alina Louis</div>
+                          </div>
+
+                      <div class="card">
+                            <img src="https://image5.cdnsbg.com/cms.smartbuyglasses.com/wp-content/uploads/2024/09/best-kids-glasses-1.png">
+                            <div class="label">Will Heidelberg</div>
+                          </div>
+
+                      <div class="card">
+                            <img src="https://picsum.photos/300/400?6">
+                            <div class="label">Eli Shust</div>
+                          </div>
+
+                    
+            </div>
+              </div>
+    </div>
+
+    <script>
+        const cards = document.querySelectorAll('.card');
+        const globe = document.getElementById('globe');
+        const camera = document.getElementById('camera');
+
+        const intro = document.getElementById('intro');
+        const introIcon = document.getElementById('introIcon');
+        const t1 = document.getElementById('t1');
+        const t2 = document.getElementById('t2');
+        const scene = document.querySelector('.scene');
+        const title = document.querySelector('.title');
+        const center = document.querySelector('.globeCenter');
+        const topNav = document.querySelector('.topNav');
+
+        const infoPanel = document.getElementById("infoPanel");
+        const infoTitle = document.getElementById("infoTitle");
+        const infoName = document.getElementById("infoName");
+        const infoBlurb = document.getElementById("infoBlurb");
+
+        const radius = 520;
+        const total = cards.length;
+
+        // place cards on a sphere
+        cards.forEach((card, i) => {
+            const phi = Math.acos(-1 + (2 * i) / total);
+            const theta = Math.sqrt(total * Math.PI) * phi;
+
+            const x = radius * Math.cos(theta) * Math.sin(phi);
+            const y = radius * Math.sin(theta) * Math.sin(phi);
+            const z = radius * Math.cos(phi);
+
+            card.dataset.x = x;
+            card.dataset.y = y;
+            card.dataset.z = z;
+
+            const depth = (z + radius) / (radius * 2);
+            card.style.opacity = Math.max(0.80, depth);
+
+            card.addEventListener("click", () => {
+                hoveredCard = card;
+                infoTitle.textContent = "ROOKIE";
+                infoName.textContent = "Eli Shust";
+                infoBlurb.textContent = "Rookie is a branding project focused on building a vibrant chess community for young people in Cincinnati, creating spaces where beginners feel welcomed, connected, and inspired to play.";
+                infoPanel.classList.add("active");
+            });
+
+            card.addEventListener("mouseleave", () => {
+                hoveredCard = null;
+                infoPanel.classList.remove("active");
+            });
+        });
+
+        const INTRO_SCROLL = window.innerHeight * 2.2;
+        const INTRO_BUFFER = window.innerHeight * 5;
+        const FADE_ZONE = window.innerHeight * 0.5;
+
+        let currentY = 0, targetY = 0;
+        let currentX = 0, targetX = 0;
+        let currentZoom = 900, targetZoom = 900;
+
+        function clamp01(n) { return Math.max(0, Math.min(1, n)); }
+        function lerp(a, b, t) { return a + (b - a) * t; }
+
+        function updateFromScroll() {
+            const y = window.scrollY;
+            const introP = clamp01(y / (INTRO_SCROLL * 4));
+            const introFade = clamp01((1 - introP) * 1.15);
+            const globeScroll = Math.max(0, y - INTRO_SCROLL - INTRO_BUFFER);
+            const globeP = clamp01(globeScroll / FADE_ZONE);
+
+            scene.classList.toggle('is-visible', globeP > 0.02);
+            title.classList.toggle('is-visible', globeP > 0.02);
+            topNav.classList.toggle('is-visible', globeP > 0.03);
+
+            intro.style.opacity = lerp(0, 1, introFade);
+            intro.style.transform = `translateZ(0)`;
+            introIcon.style.opacity = clamp01(1 - introP * 1.4);
+            introIcon.style.transform = `translate(-50%, -50%) scale(${lerp(1, 0.7, introP)})`;
+
+            const w = window.innerWidth;
+            function fadeInOut(p) { return Math.min(clamp01(p / 0.12), clamp01((1 - p) / 0.18)); }
+
+            const p1 = clamp01((introP - 0.15) / 0.40);
+            const p2 = clamp01((introP - 0.55) / 0.40);
+
+            const zNear = 420;
+            const zFar = -1700;
+            const wallAngle = 62;
+            const tiltZ = 2;
+
+            {
+                const x = lerp(-0.35 * w, 0.35 * w, p1);
+                const z = lerp(zNear, zFar, p1);
+                const op = fadeInOut(p1);
+
+                t1.style.opacity = op;
+                t1.style.transformOrigin = "left center";
+                t1.style.transform = `translate(-50%, -50%) translate3d(${x}px, -40px, ${z}px) rotateY(${wallAngle}deg) rotateZ(${tiltZ}deg)`;
+            }
+
+            {
+                const x = lerp(0.35 * w, -0.35 * w, p2);
+                const z = lerp(zNear, zFar, p2);
+                const op = fadeInOut(p2);
+
+                t2.style.opacity = op;
+                t2.style.transformOrigin = "right center";
+                t2.style.transform = `translate(-50%, -50%) translate3d(${x}px, 70px, ${z}px) rotateY(${-wallAngle}deg) rotateZ(${-tiltZ}deg)`;
+            }
+
+            targetY = globeScroll * 0.15;
+            targetX = globeScroll * 0.05;
+            targetZoom = 900 - globeScroll * 0.6;
+        }
+
+        window.addEventListener('scroll', updateFromScroll, { passive: true });
+        window.addEventListener('resize', updateFromScroll);
+        updateFromScroll();
+
+        function animate() {
+            currentY += (targetY - currentY) * 0.08;
+            currentX += (targetX - currentX) * 0.08;
+            if (center) {
+                center.style.transform = `translate3d(0px, 0px, 0px) rotateY(${-currentY}deg) rotateX(${-currentX}deg)`;
+            }
+            currentZoom += (targetZoom - currentZoom) * 0.08;
+
+            globe.style.transform = `translate(-50%, -50%) rotateY(${currentY}deg) rotateX(${currentX}deg)`;
+            camera.style.transform = `translateZ(${currentZoom}px)`;
+
+            cards.forEach(card => {
+                card.style.transform = `translate3d(${card.dataset.x}px, ${card.dataset.y}px, ${card.dataset.z}px) rotateY(${-currentY}deg) rotateX(${-currentX}deg)`;
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+
+</body>
+
+</html>
